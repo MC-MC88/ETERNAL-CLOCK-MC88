@@ -1,512 +1,385 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Eternal Clock</title>
-    
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Montserrat:wght@300;400&display=swap" rel="stylesheet">
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        :root {
-            --sun-color: rgba(255, 255, 255, 0);
-            --ambient-dark: rgba(0, 0, 0, 0);
-            --grad-angle: 90deg;
-            --shadow-x: 15px;
-            --shadow-y: 15px;
-            --shadow-blur: 25px;
-            --shadow-alpha: 0.15;
-        }
-
-        body {
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background-color: #e8e6e1;
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.04'/%3E%3C/svg%3E");
-            font-family: 'Playfair Display', serif;
-            overflow: hidden;
-            color: #333;
-        }
-
-        /* Ambient Lighting Layers */
-        .ambient-light {
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            pointer-events: none; z-index: 100;
-            background: linear-gradient(var(--grad-angle), var(--sun-color) 0%, transparent 70%);
-            background-color: var(--ambient-dark);
-            mix-blend-mode: multiply;
-            transition: background 1s ease;
-        }
-
-        .sun-glare {
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            pointer-events: none; z-index: 101;
-            background: linear-gradient(var(--grad-angle), var(--sun-color) 0%, transparent 80%);
-            mix-blend-mode: soft-light;
-            transition: background 1s ease;
-        }
-
-        .watch-container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 50px;
-            padding: 30px;
-            position: relative;
-            z-index: 10;
-        }
-
-        /* Clock Casing and Frame */
-        .clock-wrapper {
-            position: relative;
-            width: 440px;
-            height: 440px;
-            border-radius: 50%;
-            background: #f2efe9;
-            border: 14px solid #b8b5ad;
-            border-top-color: #d1cfc7;
-            border-left-color: #c4c1b9;
-            border-bottom-color: #9c9a93;
-            border-right-color: #a8a59e;
-            box-shadow: 
-                var(--shadow-x) var(--shadow-y) var(--shadow-blur) rgba(0, 0, 0, var(--shadow-alpha)),
-                inset 0 0 15px rgba(0,0,0,0.05);
-            transition: box-shadow 1s ease;
-        }
-
-        canvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-        }
-
-        /* Museum-style Uptime Counter */
-        .days-counter-wrapper {
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .days-value-container {
-            display: flex;
-            align-items: baseline;
-            justify-content: center;
-            gap: 8px;
-        }
-
-        .days-value {
-            font-size: 3.5rem;
-            font-weight: 400;
-            color: #1a1a1a;
-            letter-spacing: -1px;
-            font-variant-numeric: tabular-nums;
-            line-height: 1;
-        }
-
-        .days-unit {
-            font-size: 1.1rem;
-            text-transform: uppercase;
-            letter-spacing: 4px;
-            color: #555;
-            font-family: 'Montserrat', sans-serif;
-            font-weight: 300;
-        }
-
-        .start-info {
-            font-family: 'Montserrat', sans-serif;
-            font-size: 0.75rem;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            color: #888;
-        }
-
-        .divider {
-            width: 40px;
-            height: 1px;
-            background-color: #999;
-            margin: 3px auto;
-        }
-
-        /* Audio Activation Prompt */
-        .audio-prompt {
-            position: fixed;
-            bottom: 20px;
-            font-family: 'Montserrat', sans-serif;
-            font-size: 0.7rem;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            color: #777;
-            background: rgba(255, 255, 255, 0.6);
-            padding: 8px 16px;
-            border-radius: 20px;
-            backdrop-filter: blur(5px);
-            z-index: 1000;
-            cursor: pointer;
-            transition: opacity 0.5s ease;
-            border: 1px solid rgba(0, 0, 0, 0.08);
-        }
-
-        @media (max-width: 500px) {
-            .clock-wrapper { width: 340px; height: 340px; border-width: 10px; }
-            .days-value { font-size: 2.8rem; }
-            .days-unit { font-size: 0.9rem; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#e8e6e1">
+<title>The Eternal Clock</title>
+<meta name="description" content="An analog clock with light, shadows and sound that follow your day, plus a counter of days since any date. Installable, offline, no account.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Eternal Clock">
+<meta property="og:title" content="The Eternal Clock: light, shadow and sound that follow your day">
+<meta property="og:description" content="An analog clock with light, shadows and sound that follow your day, plus a counter of days since any date. Installable, offline, no account.">
+<meta property="og:url" content="https://mc-mc88.github.io/ETERNAL-CLOCK-MC88/">
+<meta property="og:image" content="https://mc-mc88.github.io/ETERNAL-CLOCK-MC88/images/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="images/icon-192.png">
+<link rel="apple-touch-icon" href="images/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@400;600&family=Montserrat:wght@300&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--sun-color:rgba(255,255,255,0);--ambient-dark:rgba(0,0,0,0);--grad-angle:90deg;--shadow-x:15px;--shadow-y:15px;--shadow-blur:25px;--shadow-alpha:.15;--clock:min(440px,88vw,48vh)}
+body{min-height:100vh;min-height:100dvh;display:flex;justify-content:center;align-items:center;background-color:#e8e6e1;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.04'/%3E%3C/svg%3E");font-family:'Playfair Display',Georgia,serif;overflow:auto;color:#333;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.ambient-light{position:fixed;inset:0;pointer-events:none;z-index:100;background:linear-gradient(var(--grad-angle),var(--sun-color) 0%,transparent 70%);background-color:var(--ambient-dark);mix-blend-mode:multiply;transition:background 1s ease}
+.sun-glare{position:fixed;inset:0;pointer-events:none;z-index:101;background:linear-gradient(var(--grad-angle),var(--sun-color) 0%,transparent 80%);mix-blend-mode:soft-light;transition:background 1s ease}
+.watch-container{display:flex;flex-direction:column;align-items:center;gap:min(50px,5vh);padding:20px;position:relative;z-index:10}
+.clock-wrapper{position:relative;width:var(--clock);height:var(--clock);border-radius:50%;background:#f2efe9;border:calc(var(--clock) * .032) solid #b8b5ad;border-color:#d1cfc7 #a8a59e #9c9a93 #c4c1b9;box-shadow:var(--shadow-x) var(--shadow-y) var(--shadow-blur) rgba(0,0,0,var(--shadow-alpha)),inset 0 0 15px rgba(0,0,0,.05);transition:box-shadow 1s ease}
+canvas{display:block;width:100%;height:100%;border-radius:50%}
+.days-counter-wrapper{text-align:center;display:flex;flex-direction:column;gap:8px}
+.days-value-container{display:flex;align-items:baseline;justify-content:center;gap:8px}
+.days-value{font-size:3.5rem;font-weight:400;color:#1a1a1a;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1}
+.days-unit{font-size:1.1rem;text-transform:uppercase;letter-spacing:4px;color:#555;font-family:'Montserrat',sans-serif;font-weight:300}
+.start-info{font-family:'Montserrat',sans-serif;font-size:.75rem;letter-spacing:2px;text-transform:uppercase;color:#888}
+.start-info.small{font-size:.65rem}
+.divider{width:40px;height:1px;background:#999;margin:3px auto}
+.controls{position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;display:flex;gap:10px;z-index:1000}
+.ctrl{width:40px;height:40px;border-radius:50%;border:1px solid rgba(0,0,0,.1);background:rgba(255,255,255,.6);backdrop-filter:blur(5px);color:#777;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ctrl svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ctrl[aria-pressed=true]{color:#1a1a1a;background:rgba(255,255,255,.9)}
+.ctrl[aria-pressed=true] .slash{display:none}
+.ctrl:focus-visible{outline:2px solid #1a1a1a;outline-offset:2px}
+.audio-prompt{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;text-align:center;font-family:'Montserrat',sans-serif;font-size:.7rem;letter-spacing:2px;text-transform:uppercase;color:#777;background:rgba(255,255,255,.6);padding:8px 16px;border-radius:20px;backdrop-filter:blur(5px);z-index:1000;cursor:pointer;transition:opacity .5s ease;border:1px solid rgba(0,0,0,.08)}
+@media (max-width:500px){.days-value{font-size:2.8rem}.days-unit{font-size:.9rem}}
+@media (orientation:landscape) and (max-height:600px){:root{--clock:min(440px,76vh)}.watch-container{flex-direction:row;gap:48px}}
+@media (prefers-reduced-motion:reduce){.ambient-light,.sun-glare,.clock-wrapper{transition:none}}
+</style>
 </head>
 <body>
 
 <div class="ambient-light"></div>
 <div class="sun-glare"></div>
 
-<div class="audio-prompt" id="audioPrompt">Click anywhere to enable antique ticking mechanism</div>
-
-<div class="watch-container">
-    <div class="clock-wrapper">
-        <canvas id="clockCanvas" width="880" height="880"></canvas>
-    </div>
-
-    <div class="days-counter-wrapper">
-        <div class="start-info">Site Uptime</div>
-        <div class="days-value-container">
-            <span class="days-value" id="elapsedDays">0</span>
-            <span class="days-unit">Days</span>
-        </div>
-        <div class="divider"></div>
-        <div class="start-info" style="font-size: 0.65rem;">
-            Established <span id="startDateDisplay"></span>
-        </div>
-    </div>
+<div class="controls">
+  <button class="ctrl" id="soundBtn" aria-label="Toggle sound" aria-pressed="false"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><line class="slash" x1="3" y1="3" x2="21" y2="21"/></svg></button>
+  <button class="ctrl" id="deskBtn" aria-label="Desk mode: fullscreen and keep the screen awake" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
 </div>
 
+<div class="audio-prompt" id="audioPrompt">Tap anywhere to enable the ticking mechanism</div>
+
+<main class="watch-container">
+  <div class="clock-wrapper">
+    <canvas id="clockCanvas" width="880" height="880" role="img" aria-label="Analog clock"></canvas>
+  </div>
+  <div class="days-counter-wrapper">
+    <div class="start-info" id="label"></div>
+    <div class="days-value-container">
+      <span class="days-value" id="elapsedDays">0</span>
+      <span class="days-unit">Days</span>
+    </div>
+    <div class="divider"></div>
+    <div class="start-info small">Since <span id="startDateDisplay"></span></div>
+  </div>
+</main>
+
 <script>
-    // ==========================================
-    // Deployment Date Configuration
-    // ==========================================
-    const START_DATE = new Date('2026-08-21T00:00:00');
-    
-    const dateOptions = { year: 'numeric', month: 'long', day: 'numeric' };
-    document.getElementById('startDateDisplay').textContent = START_DATE.toLocaleDateString('en-US', dateOptions);
+const $ = id => document.getElementById(id);
+const store = {
+  get: k => { try { return localStorage.getItem(k); } catch { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }
+};
 
-    // ==========================================
-    // Web Audio API Sound Generator
-    // ==========================================
-    let audioCtx = null;
-    let audioEnabled = false;
+const params = new URLSearchParams(location.search);
+const parsed = new Date((params.get('start') || '2026-08-21') + 'T00:00:00');
+const START_DATE = isNaN(parsed) ? new Date('2026-08-21T00:00:00') : parsed;
+const NAME = params.get('name') || 'clockMC88';
+const FOOT = params.get('name') ? '' : 'mohamed005cheikh@gmail.com';
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    function initAudio() {
-        if (!audioCtx) {
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        }
-        if (audioCtx.state === 'suspended') {
-            audioCtx.resume();
-        }
-        audioEnabled = true;
-        const prompt = document.getElementById('audioPrompt');
-        if (prompt) {
-            prompt.style.opacity = '0';
-            setTimeout(() => prompt.remove(), 500);
-        }
-    }
+$('label').textContent = params.get('label') || 'Site Uptime';
+$('startDateDisplay').textContent = START_DATE.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
 
-    window.addEventListener('click', initAudio, { once: true });
+let audioCtx = null, master = null, soundOn = false, scheduledHour = 0;
 
-    function playTickSound() {
-        if (!audioEnabled || !audioCtx) return;
-        try {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(140, audioCtx.currentTime);
-            osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.02);
-            
-            gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.02);
-            
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start();
-            osc.stop(audioCtx.currentTime + 0.02);
-        } catch (e) {
-            // Audio context safely ignored if restricted
-        }
-    }
+function setSound(on) {
+  soundOn = on;
+  $('soundBtn').setAttribute('aria-pressed', String(on));
+  store.set('eternal_muted', on ? '0' : '1');
+  if (master) master.gain.setTargetAtTime(on ? 1 : 0, audioCtx.currentTime, 0.05);
+}
 
-    function playChimeSound(isTwelve) {
-        if (!audioEnabled || !audioCtx) return;
-        try {
-            const freqs = isTwelve ? [220, 330, 440, 550, 660, 880] : [440, 660, 880];
-            freqs.forEach((freq, index) => {
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-                
-                const duration = isTwelve ? 4.0 : 2.0;
-                gain.gain.setValueAtTime(0.15 / (index + 1), audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
-                
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + duration);
-            });
-        } catch (e) {
-            // Audio context safely ignored if restricted
-        }
-    }
+function initAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    master = audioCtx.createGain();
+    master.connect(audioCtx.destination);
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  setSound(store.get('eternal_muted') !== '1');
+  const p = $('audioPrompt');
+  if (p) { p.style.opacity = '0'; setTimeout(() => p.remove(), 500); }
+}
 
-    // ==========================================
-    // Uptime Counter Calculation
-    // ==========================================
-    function updateDaysCounter() {
-        const now = new Date();
-        const diffMs = now.getTime() - START_DATE.getTime();
-        const days = Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
-        document.getElementById('elapsedDays').textContent = days;
-    }
-    setInterval(updateDaysCounter, 1000 * 60 * 60);
-    updateDaysCounter();
+function tone(freq, at, dur, vol, type = 'sine', endFreq) {
+  const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, at);
+  if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, at + dur);
+  g.gain.setValueAtTime(vol, at);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  osc.connect(g);
+  g.connect(master);
+  osc.start(at);
+  osc.stop(at + dur);
+}
 
-    // ==========================================
-    // Clock Drawing & Mechanics
-    // ==========================================
-    const canvas = document.getElementById('clockCanvas');
-    const ctx = canvas.getContext('2d');
-    const size = 880;
-    const center = size / 2;
-    const radius = 410; 
+const tick = () => tone(140, audioCtx.currentTime, 0.02, 0.12, 'triangle', 40);
 
-    let lastSecond = -1;
-    let lastHour = -1;
+function bell(at, deep) {
+  (deep ? [220, 330, 440, 550, 660, 880] : [440, 660, 880]).forEach((f, i) => tone(f, at, deep ? 4 : 2, 0.15 / (i + 1)));
+}
 
-    function drawHand(ctx, angle, length, width, color, shadowX, shadowY) {
-        ctx.save();
-        ctx.translate(center, center);
-        ctx.rotate(angle);
+function strike(hour24, at) {
+  const n = hour24 % 12 || 12;
+  for (let i = 0; i < n; i++) bell(at + i, n === 12 && i === n - 1);
+}
 
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.4)';
-        ctx.shadowBlur = 15;
-        const sin = Math.sin(-angle);
-        const cos = Math.cos(-angle);
-        ctx.shadowOffsetX = shadowX * cos - shadowY * sin;
-        ctx.shadowOffsetY = shadowX * sin + shadowY * cos;
+function scheduleChime(now) {
+  if (!audioCtx) return;
+  const next = new Date(now);
+  next.setHours(now.getHours() + 1, 0, 0, 0);
+  const wait = (next - now) / 1000;
+  if (wait > 180 || scheduledHour === next.getTime()) return;
+  scheduledHour = next.getTime();
+  strike(next.getHours(), audioCtx.currentTime + wait);
+}
 
-        ctx.beginPath();
-        ctx.moveTo(-width/2, 40);
-        ctx.lineTo(width/2, 40);
-        ctx.lineTo(width/3, -length * 0.75);
-        ctx.lineTo(width * 1.5, -length * 0.85);
-        ctx.lineTo(0, -length);
-        ctx.lineTo(-width * 1.5, -length * 0.85);
-        ctx.lineTo(-width/3, -length * 0.75);
-        ctx.closePath();
+const S = 880, C = S / 2, R = 410;
+const canvas = $('clockCanvas'), ctx = canvas.getContext('2d');
+const layer = () => Object.assign(document.createElement('canvas'), { width: S, height: S });
+const print = layer(), face = layer();
+const pctx = print.getContext('2d'), fctx = face.getContext('2d');
+const light = { dx: 15, dy: 15, day: true, elev: 0 };
+const easeOutBack = x => 1 + 2.70158 * Math.pow(x - 1, 3) + 1.70158 * Math.pow(x - 1, 2);
 
-        ctx.fillStyle = color;
-        ctx.fill();
-        ctx.restore();
-    }
+function drawPrint() {
+  pctx.clearRect(0, 0, S, S);
+  pctx.fillStyle = '#1a1a1a';
+  pctx.textAlign = 'center';
+  pctx.textBaseline = 'middle';
+  pctx.font = '50px "Great Vibes", cursive, serif';
+  pctx.fillText(NAME, C, C - 150, 360);
+  if (FOOT) {
+    pctx.font = '300 17px "Montserrat", sans-serif';
+    pctx.letterSpacing = '1px';
+    pctx.fillStyle = '#555';
+    pctx.fillText(FOOT, C, C + 160);
+    pctx.letterSpacing = '0px';
+  }
+  for (let i = 0; i < 60; i++) {
+    const a = (i / 60) * 2 * Math.PI - Math.PI / 2, hour = i % 5 === 0;
+    const o = R - 20, n = hour ? R - 45 : R - 30;
+    pctx.beginPath();
+    pctx.moveTo(C + Math.cos(a) * n, C + Math.sin(a) * n);
+    pctx.lineTo(C + Math.cos(a) * o, C + Math.sin(a) * o);
+    pctx.strokeStyle = hour ? '#222' : '#888';
+    pctx.lineWidth = hour ? 4 : 2;
+    pctx.lineCap = 'round';
+    pctx.stroke();
+  }
+  pctx.font = '600 68px "Playfair Display", serif';
+  pctx.fillStyle = '#222';
+  for (let i = 1; i <= 12; i++) {
+    const a = (i / 12) * 2 * Math.PI - Math.PI / 2;
+    pctx.fillText(String(i), C + Math.cos(a) * (R - 95), C + Math.sin(a) * (R - 95) + 5);
+  }
+}
 
-    function drawSecondHand(ctx, angle, length, shadowX, shadowY) {
-        ctx.save();
-        ctx.translate(center, center);
-        ctx.rotate(angle);
+function buildFace() {
+  fctx.clearRect(0, 0, S, S);
+  fctx.beginPath();
+  fctx.arc(C, C, R, 0, 2 * Math.PI);
+  fctx.fillStyle = '#faf8f2';
+  fctx.fill();
+  fctx.save();
+  fctx.beginPath();
+  fctx.arc(C, C, R, 0, 2 * Math.PI);
+  fctx.clip();
+  fctx.beginPath();
+  fctx.arc(C, C, R + 30, 0, 2 * Math.PI);
+  fctx.lineWidth = 60;
+  fctx.strokeStyle = '#000';
+  fctx.shadowColor = `rgba(0,0,0,${light.day ? 0.15 + (1 - light.elev) * 0.1 : 0.25})`;
+  fctx.shadowBlur = 40;
+  fctx.shadowOffsetX = light.dx * 1.2;
+  fctx.shadowOffsetY = light.dy * 1.2;
+  fctx.stroke();
+  fctx.restore();
+  fctx.drawImage(print, 0, 0);
+}
 
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.25)';
-        ctx.shadowBlur = 10;
-        const sin = Math.sin(-angle);
-        const cos = Math.cos(-angle);
-        ctx.shadowOffsetX = shadowX * cos - shadowY * sin;
-        ctx.shadowOffsetY = shadowX * sin + shadowY * cos;
+function updateLight(now) {
+  const t = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
+  const ang = Math.PI - ((t - 6) / 12) * Math.PI;
+  const elev = Math.sin(((t - 6) / 12) * Math.PI);
+  const day = elev > 0;
+  const dist = day ? 20 + (1 - elev) * 40 : 20;
+  light.dx = Math.cos(ang) * dist;
+  light.dy = Math.sin(ang) * dist;
+  light.day = day;
+  light.elev = elev;
+  let sun, dark, alpha;
+  if (day) {
+    sun = `rgba(255, ${210 + elev * 45}, ${140 + elev * 115}, ${Math.pow(1 - elev, 2.5) * 0.45})`;
+    dark = 'rgba(0, 0, 0, 0)';
+    alpha = 0.15 + elev * 0.1;
+  } else {
+    sun = 'rgba(180, 200, 255, 0.05)';
+    dark = `rgba(15, 20, 25, ${0.4 + Math.abs(elev) * 0.3})`;
+    alpha = 0.3;
+  }
+  const st = document.documentElement.style;
+  st.setProperty('--shadow-x', light.dx + 'px');
+  st.setProperty('--shadow-y', light.dy + 'px');
+  st.setProperty('--shadow-alpha', alpha);
+  st.setProperty('--sun-color', sun);
+  st.setProperty('--ambient-dark', dark);
+  st.setProperty('--grad-angle', (ang * 180 / Math.PI + 90) + 'deg');
+  buildFace();
+}
 
-        ctx.beginPath();
-        ctx.moveTo(0, 80); 
-        ctx.lineTo(0, -length);
-        ctx.strokeStyle = '#1a1a1a';
-        ctx.lineWidth = 4;
-        ctx.lineCap = 'round';
-        ctx.stroke();
+function drawHand(angle, length, width, color) {
+  ctx.save();
+  ctx.translate(C, C);
+  ctx.rotate(angle);
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.4)';
+  ctx.shadowBlur = 15;
+  ctx.shadowOffsetX = light.dx;
+  ctx.shadowOffsetY = light.dy;
+  ctx.beginPath();
+  ctx.moveTo(-width / 2, 40);
+  ctx.lineTo(width / 2, 40);
+  ctx.lineTo(width / 3, -length * 0.75);
+  ctx.lineTo(width * 1.5, -length * 0.85);
+  ctx.lineTo(0, -length);
+  ctx.lineTo(-width * 1.5, -length * 0.85);
+  ctx.lineTo(-width / 3, -length * 0.75);
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.restore();
+}
 
-        ctx.beginPath();
-        ctx.arc(0, 50, 12, 0, 2*Math.PI);
-        ctx.fillStyle = '#f2efe9';
-        ctx.fill();
-        ctx.lineWidth = 4;
-        ctx.stroke();
+function drawSecondHand(angle) {
+  ctx.save();
+  ctx.translate(C, C);
+  ctx.rotate(angle);
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.25)';
+  ctx.shadowBlur = 10;
+  ctx.shadowOffsetX = light.dx;
+  ctx.shadowOffsetY = light.dy;
+  ctx.strokeStyle = '#1a1a1a';
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(0, 80);
+  ctx.lineTo(0, -(R - 60));
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(0, 50, 12, 0, 2 * Math.PI);
+  ctx.fillStyle = '#f2efe9';
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
 
-        ctx.restore();
-    }
+function draw(now) {
+  const h = now.getHours() % 12, m = now.getMinutes(), s = now.getSeconds(), ms = now.getMilliseconds();
+  const e = REDUCED ? 1 : easeOutBack(Math.min(ms / 200, 1));
+  ctx.clearRect(0, 0, S, S);
+  ctx.drawImage(face, 0, 0);
+  drawHand((h + m / 60) * (Math.PI / 6), R - 180, 18, '#1a1a1a');
+  drawHand((m + s / 60) * (Math.PI / 30), R - 80, 12, '#1a1a1a');
+  drawSecondHand((s - 1 + e) * (Math.PI / 30));
+  ctx.shadowColor = 'rgba(0,0,0,0.5)';
+  ctx.shadowBlur = 12;
+  ctx.shadowOffsetX = light.dx * 0.3;
+  ctx.shadowOffsetY = light.dy * 0.3;
+  ctx.beginPath();
+  ctx.arc(C, C, 14, 0, 2 * Math.PI);
+  ctx.fillStyle = '#b8b5ad';
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#444';
+  ctx.stroke();
+  ctx.shadowColor = 'transparent';
+  ctx.beginPath();
+  ctx.arc(C, C, 4, 0, 2 * Math.PI);
+  ctx.fillStyle = '#1a1a1a';
+  ctx.fill();
+}
 
-    function renderClock() {
-        const now = new Date();
-        const currentSecond = now.getSeconds();
-        const currentHour = now.getHours();
-        const currentMinute = now.getMinutes();
+let drawnSec = -1, lastLabel = '';
 
-        // Trigger tick sound on second change
-        if (currentSecond !== lastSecond) {
-            playTickSound();
-            lastSecond = currentSecond;
-        }
+function loop() {
+  const now = new Date();
+  if (now.getMilliseconds() < 260 || now.getSeconds() !== drawnSec) {
+    draw(now);
+    drawnSec = now.getSeconds();
+  }
+  requestAnimationFrame(loop);
+}
 
-        // Trigger chime on hour change (special chime at 12:00)
-        if (currentHour !== lastHour && lastHour !== -1 && currentMinute === 0 && currentSecond === 0) {
-            playChimeSound(currentHour === 12 || currentHour === 0);
-        }
-        lastHour = currentHour;
+function secondTick() {
+  const now = new Date();
+  updateLight(now);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  $('elapsedDays').textContent = Math.max(0, Math.round((today - START_DATE) / 864e5));
+  const label = 'Analog clock showing ' + now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  if (label !== lastLabel) { canvas.setAttribute('aria-label', label); lastLabel = label; }
+  if (soundOn && !document.hidden) tick();
+  scheduleChime(now);
+  setTimeout(secondTick, 1000 - now.getMilliseconds() + 5);
+}
 
-        const timeInHours = currentHour + currentMinute / 60 + currentSecond / 3600;
+let wake = null, desk = false;
 
-        // Sunlight and shadow calculations based on local device time
-        const shadowAngle = Math.PI - ((timeInHours - 6) / 12) * Math.PI;
-        const sunElevation = Math.sin(((timeInHours - 6) / 12) * Math.PI);
-        const isDaytime = sunElevation > 0;
-        
-        const shadowDistMulti = isDaytime ? 20 + (1 - sunElevation) * 40 : 20; 
-        const dx = Math.cos(shadowAngle) * shadowDistMulti;
-        const dy = Math.sin(shadowAngle) * shadowDistMulti;
+async function holdAwake() {
+  try {
+    wake = await navigator.wakeLock.request('screen');
+    wake.addEventListener('release', () => { wake = null; });
+  } catch {}
+}
 
-        const root = document.documentElement;
-        root.style.setProperty('--shadow-x', `${dx}px`);
-        root.style.setProperty('--shadow-y', `${dy}px`);
-        
-        let sunColor, ambientDark;
-        if (isDaytime) {
-            const goldenIntensity = Math.pow(1 - sunElevation, 2.5);
-            sunColor = `rgba(255, ${210 + sunElevation*45}, ${140 + sunElevation*115}, ${goldenIntensity * 0.45})`;
-            ambientDark = `rgba(0, 0, 0, 0)`;
-            root.style.setProperty('--shadow-alpha', 0.15 + sunElevation * 0.1);
-        } else {
-            const nightIntensity = Math.abs(sunElevation);
-            sunColor = `rgba(180, 200, 255, 0.05)`;
-            ambientDark = `rgba(15, 20, 25, ${0.6 + nightIntensity * 0.3})`;
-            root.style.setProperty('--shadow-alpha', 0.3);
-        }
+async function setDesk(on) {
+  desk = on;
+  $('deskBtn').setAttribute('aria-pressed', String(on));
+  if (on) {
+    try { await document.documentElement.requestFullscreen(); } catch {}
+    await holdAwake();
+  } else {
+    if (document.fullscreenElement) { try { await document.exitFullscreen(); } catch {} }
+    try { await wake?.release(); } catch {}
+    wake = null;
+  }
+}
 
-        const cssAngle = (shadowAngle * 180 / Math.PI) + 90;
-        root.style.setProperty('--sun-color', sunColor);
-        root.style.setProperty('--ambient-dark', ambientDark);
-        root.style.setProperty('--grad-angle', `${cssAngle}deg`);
+addEventListener('pointerdown', initAudio, { once: true });
+$('soundBtn').addEventListener('click', () => { if (!audioCtx) initAudio(); else setSound(!soundOn); });
+$('deskBtn').addEventListener('click', () => setDesk(!desk));
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && desk) setDesk(false); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && desk && !wake) holdAwake(); });
 
-        // Render Canvas
-        ctx.clearRect(0, 0, size, size);
+Promise.race([
+  Promise.all([
+    document.fonts.load('50px "Great Vibes"'),
+    document.fonts.load('600 68px "Playfair Display"'),
+    document.fonts.load('300 17px "Montserrat"')
+  ]),
+  new Promise(r => setTimeout(r, 2500))
+]).catch(() => {}).then(() => {
+  drawPrint();
+  secondTick();
+  loop();
+});
 
-        ctx.beginPath();
-        ctx.arc(center, center, radius, 0, 2 * Math.PI);
-        ctx.fillStyle = '#faf8f2';
-        ctx.fill();
-        
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(center, center, radius, 0, 2*Math.PI);
-        ctx.clip(); 
-        
-        ctx.beginPath();
-        ctx.arc(center, center, radius + 30, 0, 2*Math.PI);
-        ctx.lineWidth = 60;
-        ctx.strokeStyle = '#000';
-        ctx.shadowColor = `rgba(0,0,0,${isDaytime ? 0.15 + (1-sunElevation)*0.1 : 0.25})`;
-        ctx.shadowBlur = 40;
-        ctx.shadowOffsetX = dx * 1.2;
-        ctx.shadowOffsetY = dy * 1.2;
-        ctx.stroke();
-        ctx.restore();
-
-        // Branding and Contact Info
-        ctx.fillStyle = '#1a1a1a';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.font = '50px "Great Vibes", cursive, serif';
-        ctx.fillText('clockMC88', center, center - 150);
-
-        ctx.font = '300 17px "Montserrat", sans-serif';
-        ctx.letterSpacing = "1px";
-        ctx.fillStyle = '#555';
-        ctx.fillText('mohamed005cheikh@gmail.com', center, center + 160);
-        ctx.letterSpacing = "0px";
-
-        // Ticks
-        for (let i = 0; i < 60; i++) {
-            const angle = (i / 60) * 2 * Math.PI - Math.PI / 2;
-            const isHour = i % 5 === 0;
-            const outerR = radius - 20;
-            const innerR = isHour ? radius - 45 : radius - 30;
-            
-            ctx.beginPath();
-            ctx.moveTo(center + Math.cos(angle) * innerR, center + Math.sin(angle) * innerR);
-            ctx.lineTo(center + Math.cos(angle) * outerR, center + Math.sin(angle) * outerR);
-            ctx.strokeStyle = isHour ? '#222' : '#888';
-            ctx.lineWidth = isHour ? 4 : 2;
-            ctx.lineCap = 'round';
-            ctx.stroke();
-        }
-
-        // Numerals
-        ctx.font = '600 68px "Playfair Display", serif';
-        ctx.fillStyle = '#222';
-        for (let i = 1; i <= 12; i++) {
-            const angle = (i / 12) * 2 * Math.PI - Math.PI / 2;
-            const numR = radius - 95;
-            const x = center + Math.cos(angle) * numR;
-            const y = center + Math.sin(angle) * numR;
-            ctx.fillText(i.toString(), x, y + 5);
-        }
-
-        // Hands
-        const hours = currentHour % 12;
-        const minutes = currentMinute;
-        const seconds = currentSecond;
-        const millis = now.getMilliseconds();
-
-        const secAngle = (seconds + millis / 1000) * (Math.PI / 30);
-        const minAngle = (minutes + seconds / 60) * (Math.PI / 30);
-        const hrAngle = (hours + minutes / 60) * (Math.PI / 6);
-
-        drawHand(ctx, hrAngle, radius - 180, 18, '#1a1a1a', dx, dy);
-        drawHand(ctx, minAngle, radius - 80, 12, '#1a1a1a', dx, dy);
-        drawSecondHand(ctx, secAngle, radius - 60, dx, dy);
-
-        // Center Pin
-        ctx.shadowColor = 'rgba(0,0,0,0.5)';
-        ctx.shadowBlur = 12;
-        ctx.shadowOffsetX = dx * 0.3;
-        ctx.shadowOffsetY = dy * 0.3;
-        ctx.beginPath();
-        ctx.arc(center, center, 14, 0, 2 * Math.PI);
-        ctx.fillStyle = '#b8b5ad';
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = '#444';
-        ctx.stroke();
-        
-        ctx.shadowColor = 'transparent';
-        ctx.beginPath();
-        ctx.arc(center, center, 4, 0, 2 * Math.PI);
-        ctx.fillStyle = '#1a1a1a';
-        ctx.fill();
-
-        requestAnimationFrame(renderClock);
-    }
-
-    document.fonts.ready.then(() => {
-        requestAnimationFrame(renderClock);
-    });
-
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
 </html>
-
